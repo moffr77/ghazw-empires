@@ -24,7 +24,7 @@ APKTOOL=${APKTOOL:-/tmp/apktool.jar}
 echo "[1/4] the web game into the shell"
 rm -rf android/assets/www build dist && mkdir -p android/assets/www build dist
 cp index.html android/assets/www/
-cp -r js css web/flags android/assets/www/
+cp -r js css web/flags web/img android/assets/www/
 test -f android/assets/www/js/app.js
 test -f android/assets/www/flags/eg.png || echo "note: no eg.png in the flags"
 
@@ -78,8 +78,8 @@ else
 fi
 N=$(unzip -l "$APK" | grep -c 'assets/www/')
 echo "the APK carries $N files under assets/www"
-# the published 1.7 APK carries 180 files under assets/www (173 flags + the game);
-# below 170 the app is missing something it needs to open
-[ "$N" -ge 170 ] || { echo "the APK does not carry the game ($N files)" >&2; exit 1; }
+# the published 1.7 APK carries 477 files under assets/www (flags, images, the
+# game); below 460 the app is missing something it needs to open
+[ "$N" -ge 460 ] || { echo "the APK does not carry the game ($N files)" >&2; exit 1; }
 ls -l "$APK"
 sha256sum "$APK" | tee dist/SHA256SUMS

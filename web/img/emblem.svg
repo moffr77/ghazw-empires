@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6e2a6"/><stop offset=".45" stop-color="#e3bd63"/>
+      <stop offset=".55" stop-color="#c79a3c"/><stop offset="1" stop-color="#8a6a24"/>
+    </linearGradient>
+    <radialGradient id="gl" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#2a5f86"/><stop offset="1" stop-color="#0a2137"/>
+    </radialGradient>
+  </defs>
+  <circle cx="100" cy="100" r="94" fill="#07131e" stroke="url(#g)" stroke-width="3"/>
+  <circle cx="100" cy="100" r="86" fill="none" stroke="url(#g)" stroke-width="1" opacity=".7"/>
+  <!-- wings -->
+  <g fill="url(#g)" opacity=".95">
+    <path d="M96 60 C76 44 50 42 30 48 C50 52 64 60 75 72 C62 70 48 72 37 79 C55 80 69 86 80 96 C69 96 58 100 49 107 C65 106 78 110 89 120 Z"/>
+    <path d="M104 60 C124 44 150 42 170 48 C150 52 136 60 125 72 C138 70 152 72 163 79 C145 80 131 86 120 96 C131 96 142 100 151 107 C135 106 122 110 111 120 Z"/>
+  </g>
+  <!-- globe -->
+  <circle cx="100" cy="112" r="40" fill="url(#gl)" stroke="url(#g)" stroke-width="2.4"/>
+  <g stroke="url(#g)" stroke-width="1.2" fill="none" opacity=".85">
+    <ellipse cx="100" cy="112" rx="16" ry="40"/>
+    <ellipse cx="100" cy="112" rx="30" ry="40"/>
+    <path d="M60 112 H140 M64 96 H136 M64 128 H136"/>
+  </g>
+  <path d="M100 40 l3.2 7.4 8 .8 -6 5.6 1.7 7.9 -6.9 -4 -6.9 4 1.7 -7.9 -6 -5.6 8 -.8 Z" fill="url(#g)"/>
+  <circle cx="100" cy="112" r="46" fill="none" stroke="url(#g)" stroke-width="1" opacity=".5" stroke-dasharray="3 5"/>
+</svg>
