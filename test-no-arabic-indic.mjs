@@ -1,15 +1,30 @@
 #!/usr/bin/env node
-// يفشل لو أي رقم عربي-هندي (٠-٩) ظهر في نص الشاشة أو في ملفات التطبيق.
-// الاستخدام: node test/no-arabic-indic.mjs <path-to.apk | path-to-www-dir>
+// يفشل لو ظهر أي رقم عربي-هندي أو فاصله في ملفات التطبيق أو في النص المرسوم.
+// المدى المقصود: ٠-٩ (U+0660–U+0669) + الفاصلة العشرية ٫ (U+066B) + فاصل الآلاف ٬ (U+066C).
+// الافتراضي: أحدث APK في مجلد العمل (أو ./dist) — الاختبار بيتشغّل على اللي بيتشحن مش على الريبو.
+// الاستخدام: node test-no-arabic-indic.mjs [path-to.apk | path-to-www-dir]
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, extname } from 'node:path';
+import { join, extname, resolve } from 'node:path';
 
-const target = process.argv[2];
-if (!target) { console.error('usage: node no-arabic-indic.mjs <apk|www-dir>'); process.exit(2); }
+function newestApk() {
+  const dirs = ['.', 'dist', 'release'];
+  const found = [];
+  for (const d of dirs) {
+    let entries;
+    try { entries = readdirSync(d); } catch { continue; }
+    for (const n of entries) if (n.endsWith('.apk')) found.push(resolve(join(d, n)));
+  }
+  if (!found.length) return null;
+  return found.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
+}
 
-const ARABIC_INDIC = /[\u0660-\u0669]/;
+const target = process.argv[2] || newestApk();
+if (!target) { console.error('usage: node test-no-arabic-indic.mjs <apk|www-dir>  (no .apk found in ., dist, release)'); process.exit(2); }
+console.log('target:', target);
+
+const ARABIC_INDIC = /[\u0660-\u0669\u066B\u066C]/;
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -55,7 +70,7 @@ try {
 }
 if (dom) {
   const text = dom.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ');
-  const hits = text.match(/[\u0660-\u0669]+/g) || [];
+  const hits = text.match(/[\u0660-\u0669\u066B\u066C]+/g) || [];
   if (hits.length) {
     console.error(`FAIL rendered text — ${hits.length} arabic-indic group(s): ${hits.slice(0, 10).join(', ')}`);
     failed++;
