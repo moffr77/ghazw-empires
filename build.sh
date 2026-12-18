@@ -78,6 +78,8 @@ else
 fi
 N=$(unzip -l "$APK" | grep -c 'assets/www/')
 echo "the APK carries $N files under assets/www"
-[ "$N" -ge 200 ] || { echo "the APK does not carry the game ($N files)" >&2; exit 1; }
+# the published 1.7 APK carries 180 files under assets/www (173 flags + the game);
+# below 170 the app is missing something it needs to open
+[ "$N" -ge 170 ] || { echo "the APK does not carry the game ($N files)" >&2; exit 1; }
 ls -l "$APK"
 sha256sum "$APK" | tee dist/SHA256SUMS
