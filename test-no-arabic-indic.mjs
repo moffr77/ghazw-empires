@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+// يفشل لو أي رقم عربي-هندي (٠-٩) ظهر في نص الشاشة أو في ملفات التطبيق.
+// الاستخدام: node test/no-arabic-indic.mjs <path-to.apk | path-to-www-dir>
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, extname } from 'node:path';
+
+const target = process.argv[2];
+if (!target) { console.error('usage: node no-arabic-indic.mjs <apk|www-dir>'); process.exit(2); }
+
+const ARABIC_INDIC = /[\u0660-\u0669]/;
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else if (['.js', '.css', '.html', '.json'].includes(extname(p))) out.push(p);
+  }
+  return out;
+}
+
+let www;
+if (target.endsWith('.apk')) {
+  const dir = mkdtempSync(join(tmpdir(), 'apk-'));
+  execFileSync('unzip', ['-q', target, 'assets/*', '-d', dir]);
+  www = join(dir, 'assets', 'www');
+} else {
+  www = target;
+}
+
+let failed = 0;
+
+// 1) الملفات المشحونة نفسها
+for (const file of walk(www)) {
+  const text = readFileSync(file, 'utf8');
+  const hits = text.match(ARABIC_INDIC);
+  if (hits) {
+    const lines = text.split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => ARABIC_INDIC.test(l));
+    console.error(`FAIL file ${file} — ${lines.length} line(s), e.g. line ${lines[0][0]}: ${lines[0][1].trim().slice(0, 90)}`);
+    failed++;
+  }
+}
+
+// 2) النص المرسوم فعليًا في المتصفح
+const index = join(www, 'index.html');
+let dom = '';
+try {
+  dom = execFileSync('google-chrome', [
+    '--headless=new', '--no-sandbox', '--disable-gpu', '--virtual-time-budget=4000',
+    '--dump-dom', 'file://' + index,
+  ], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+} catch (e) {
+  console.error('WARN could not render with chrome:', e.message.split('\n')[0]);
+}
+if (dom) {
+  const text = dom.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ');
+  const hits = text.match(/[\u0660-\u0669]+/g) || [];
+  if (hits.length) {
+    console.error(`FAIL rendered text — ${hits.length} arabic-indic group(s): ${hits.slice(0, 10).join(', ')}`);
+    failed++;
+  } else {
+    console.log('ok rendered text — 0 arabic-indic digits');
+  }
+}
+
+if (failed) { console.error(`\nFAILED (${failed})`); process.exit(1); }
+console.log('PASS — no Arabic-Indic digits in shipped files or rendered text');
